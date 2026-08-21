@@ -4,5 +4,9 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>SneakerLogger uses the camera to take photos of your sneakers.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SneakerLogger uses your photo library to pick photos of your sneakers.</string>
 </dict>
 </plist>
