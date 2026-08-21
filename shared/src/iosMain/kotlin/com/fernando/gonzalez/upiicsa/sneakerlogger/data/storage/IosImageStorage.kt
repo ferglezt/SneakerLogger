@@ -24,4 +24,9 @@ class IosImageStorage : ImageStorage {
         fileManager.createFileAtPath(filePath, contents = bytes.toNSData(), attributes = null)
         return filePath
     }
+
+    @OptIn(ExperimentalForeignApi::class)
+    override fun deleteImage(path: String) {
+        NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+    }
 }

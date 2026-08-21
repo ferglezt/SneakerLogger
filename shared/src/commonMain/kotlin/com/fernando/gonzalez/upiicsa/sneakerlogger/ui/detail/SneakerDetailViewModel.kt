@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteWearUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakerDetailUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerImageUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerNameUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -14,6 +16,8 @@ class SneakerDetailViewModel(
     private val sneakerId: Long,
     observeSneakerDetail: ObserveSneakerDetailUseCase,
     private val deleteWear: DeleteWearUseCase,
+    private val updateSneakerImage: UpdateSneakerImageUseCase,
+    private val updateSneakerName: UpdateSneakerNameUseCase,
 ) : ViewModel() {
 
     val detail: StateFlow<SneakerDetail?> = observeSneakerDetail(sneakerId)
@@ -22,6 +26,20 @@ class SneakerDetailViewModel(
     fun onDeleteWear(wearId: Long) {
         viewModelScope.launch {
             deleteWear(wearId)
+        }
+    }
+
+    fun onImagePicked(bytes: ByteArray) {
+        viewModelScope.launch {
+            updateSneakerImage(sneakerId, bytes, detail.value?.imagePath)
+        }
+    }
+
+    fun onNameEdited(name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty() || trimmed == detail.value?.name) return
+        viewModelScope.launch {
+            updateSneakerName(sneakerId, trimmed)
         }
     }
 }

@@ -12,4 +12,8 @@ class AndroidImageStorage(private val context: Context) : ImageStorage {
         file.writeBytes(bytes)
         return file.absolutePath
     }
+
+    override fun deleteImage(path: String) {
+        File(path).delete()
+    }
 }

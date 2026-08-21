@@ -85,4 +85,16 @@ class SneakerRepositoryImpl(
             database.sneakerQueries.deleteWearEntry(wearId)
         }
     }
+
+    override suspend fun updateSneakerImage(sneakerId: Long, imagePath: String) {
+        withContext(ioDispatcher) {
+            database.sneakerQueries.updateSneakerImage(imagePath, sneakerId)
+        }
+    }
+
+    override suspend fun updateSneakerName(sneakerId: Long, name: String) {
+        withContext(ioDispatcher) {
+            database.sneakerQueries.updateSneakerName(name, sneakerId)
+        }
+    }
 }

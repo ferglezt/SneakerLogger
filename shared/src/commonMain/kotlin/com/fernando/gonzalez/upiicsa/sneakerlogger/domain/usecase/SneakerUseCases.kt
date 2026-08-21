@@ -44,3 +44,22 @@ class DeleteWearUseCase(private val repository: SneakerRepository) {
         repository.deleteWear(wearId)
     }
 }
+
+class UpdateSneakerImageUseCase(
+    private val repository: SneakerRepository,
+    private val imageStorage: ImageStorage,
+) {
+    suspend operator fun invoke(sneakerId: Long, imageBytes: ByteArray, previousImagePath: String?) {
+        val newImagePath = imageStorage.saveImage(imageBytes)
+        repository.updateSneakerImage(sneakerId, newImagePath)
+        previousImagePath?.let { imageStorage.deleteImage(it) }
+    }
+}
+
+class UpdateSneakerNameUseCase(private val repository: SneakerRepository) {
+    suspend operator fun invoke(sneakerId: Long, name: String) {
+        val trimmedName = name.trim()
+        require(trimmedName.isNotEmpty()) { "Sneaker name must not be blank" }
+        repository.updateSneakerName(sneakerId, trimmedName)
+    }
+}

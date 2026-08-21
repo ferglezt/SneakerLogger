@@ -38,6 +38,12 @@ INSERT INTO Sneaker(name, imagePath) VALUES (?, ?);
 insertWear:
 INSERT INTO WearEntry(sneakerId, wearDate) VALUES (?, ?);
 
+updateSneakerImage:
+UPDATE Sneaker SET imagePath = :imagePath WHERE id = :id;
+
+updateSneakerName:
+UPDATE Sneaker SET name = :name WHERE id = :id;
+
 deleteWearEntriesForSneaker:
 DELETE FROM WearEntry WHERE sneakerId = :sneakerId;
 

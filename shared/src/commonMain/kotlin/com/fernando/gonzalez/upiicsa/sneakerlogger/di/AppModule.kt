@@ -11,6 +11,8 @@ import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteSneakerU
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteWearUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakerDetailUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakersUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerImageUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerNameUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addsneaker.AddSneakerViewModel
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addwear.AddWearViewModel
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.detail.SneakerDetailViewModel
@@ -30,10 +32,12 @@ val commonModule = module {
     factory { AddWearUseCase(get()) }
     factory { DeleteSneakerUseCase(get()) }
     factory { DeleteWearUseCase(get()) }
+    factory { UpdateSneakerImageUseCase(get(), get()) }
+    factory { UpdateSneakerNameUseCase(get()) }
 
     viewModel { SneakerListViewModel(get(), get()) }
     viewModel { AddSneakerViewModel(get()) }
-    viewModel { (sneakerId: Long) -> SneakerDetailViewModel(sneakerId, get(), get()) }
+    viewModel { (sneakerId: Long) -> SneakerDetailViewModel(sneakerId, get(), get(), get(), get()) }
     viewModel { (sneakerId: Long) -> AddWearViewModel(sneakerId, get()) }
 }
 
