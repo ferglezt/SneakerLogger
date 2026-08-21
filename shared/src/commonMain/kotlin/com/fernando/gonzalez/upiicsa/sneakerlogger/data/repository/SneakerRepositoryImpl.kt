@@ -6,6 +6,7 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.fernando.gonzalez.upiicsa.sneakerlogger.db.SneakerDatabase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.WearRecord
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ class SneakerRepositoryImpl(
             .asFlow()
             .mapToOneOrNull(ioDispatcher)
         val historyFlow = database.sneakerQueries
-            .selectWearHistory(sneakerId)
+            .selectWearHistory(sneakerId) { id, wearDate -> WearRecord(id, LocalDate.parse(wearDate)) }
             .asFlow()
             .mapToList(ioDispatcher)
 
@@ -51,7 +52,7 @@ class SneakerRepositoryImpl(
                     id = it.id,
                     name = it.name,
                     imagePath = it.imagePath,
-                    wearHistory = history.map(LocalDate::parse),
+                    wearHistory = history,
                 )
             }
         }
@@ -67,6 +68,21 @@ class SneakerRepositoryImpl(
     override suspend fun addWear(sneakerId: Long, date: LocalDate) {
         withContext(ioDispatcher) {
             database.sneakerQueries.insertWear(sneakerId, date.toString())
+        }
+    }
+
+    override suspend fun deleteSneaker(sneakerId: Long) {
+        withContext(ioDispatcher) {
+            database.sneakerQueries.transaction {
+                database.sneakerQueries.deleteWearEntriesForSneaker(sneakerId)
+                database.sneakerQueries.deleteSneaker(sneakerId)
+            }
+        }
+    }
+
+    override suspend fun deleteWear(wearId: Long) {
+        withContext(ioDispatcher) {
+            database.sneakerQueries.deleteWearEntry(wearId)
         }
     }
 }

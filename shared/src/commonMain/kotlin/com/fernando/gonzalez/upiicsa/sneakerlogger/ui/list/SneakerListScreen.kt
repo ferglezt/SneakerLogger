@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.SwipeToDeleteItem
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toDisplayString
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -75,7 +76,13 @@ fun SneakerListScreen(
             } else {
                 LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                     items(uiState.sneakers, key = { it.id }) { sneaker ->
-                        SneakerRow(sneaker = sneaker, onClick = { onSneakerClick(sneaker.id) })
+                        SwipeToDeleteItem(
+                            confirmTitle = "Delete ${sneaker.name}?",
+                            confirmMessage = "This will also delete its entire wear history. This action cannot be undone.",
+                            onDelete = { viewModel.onDeleteSneaker(sneaker.id) },
+                        ) {
+                            SneakerRow(sneaker = sneaker, onClick = { onSneakerClick(sneaker.id) })
+                        }
                     }
                 }
             }

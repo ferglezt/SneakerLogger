@@ -10,4 +10,6 @@ interface SneakerRepository {
     fun observeSneakerDetail(sneakerId: Long): Flow<SneakerDetail?>
     suspend fun addSneaker(name: String, imagePath: String?): Long
     suspend fun addWear(sneakerId: Long, date: LocalDate)
+    suspend fun deleteSneaker(sneakerId: Long)
+    suspend fun deleteWear(wearId: Long)
 }

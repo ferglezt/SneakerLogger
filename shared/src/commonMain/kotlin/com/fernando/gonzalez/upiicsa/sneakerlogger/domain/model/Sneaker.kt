@@ -14,5 +14,10 @@ data class SneakerDetail(
     val id: Long,
     val name: String,
     val imagePath: String?,
-    val wearHistory: List<LocalDate>,
+    val wearHistory: List<WearRecord>,
+)
+
+data class WearRecord(
+    val id: Long,
+    val date: LocalDate,
 )

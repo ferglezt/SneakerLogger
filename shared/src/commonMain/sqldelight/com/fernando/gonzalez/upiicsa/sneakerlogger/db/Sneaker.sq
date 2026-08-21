@@ -30,13 +30,22 @@ selectSneakerById:
 SELECT * FROM Sneaker WHERE id = :id;
 
 selectWearHistory:
-SELECT wearDate FROM WearEntry WHERE sneakerId = :sneakerId ORDER BY wearDate DESC;
+SELECT id, wearDate FROM WearEntry WHERE sneakerId = :sneakerId ORDER BY wearDate DESC;
 
 insertSneaker:
 INSERT INTO Sneaker(name, imagePath) VALUES (?, ?);
 
 insertWear:
 INSERT INTO WearEntry(sneakerId, wearDate) VALUES (?, ?);
+
+deleteWearEntriesForSneaker:
+DELETE FROM WearEntry WHERE sneakerId = :sneakerId;
+
+deleteSneaker:
+DELETE FROM Sneaker WHERE id = :id;
+
+deleteWearEntry:
+DELETE FROM WearEntry WHERE id = :id;
 
 lastInsertRowId:
 SELECT last_insert_rowid();

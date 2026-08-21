@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.SwipeToDeleteItem
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toDisplayString
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -104,11 +105,17 @@ fun SneakerDetailScreen(
                     )
                 }
             } else {
-                items(current.wearHistory) { date ->
-                    Text(
-                        text = date.toDisplayString(),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
+                items(current.wearHistory, key = { it.id }) { record ->
+                    SwipeToDeleteItem(
+                        confirmTitle = "Delete this wear?",
+                        confirmMessage = "Remove the wear logged on ${record.date.toDisplayString()}? This action cannot be undone.",
+                        onDelete = { viewModel.onDeleteWear(record.id) },
+                    ) {
+                        Text(
+                            text = record.date.toDisplayString(),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
         }

@@ -32,3 +32,15 @@ class AddWearUseCase(private val repository: SneakerRepository) {
         repository.addWear(sneakerId, date)
     }
 }
+
+class DeleteSneakerUseCase(private val repository: SneakerRepository) {
+    suspend operator fun invoke(sneakerId: Long) {
+        repository.deleteSneaker(sneakerId)
+    }
+}
+
+class DeleteWearUseCase(private val repository: SneakerRepository) {
+    suspend operator fun invoke(wearId: Long) {
+        repository.deleteWear(wearId)
+    }
+}
