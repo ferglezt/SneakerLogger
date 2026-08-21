@@ -21,6 +21,7 @@ private var activeImagePickerDelegate: ImagePickerDelegate? = null
 @Composable
 actual fun rememberImagePicker(onImagePicked: (ByteArray) -> Unit): ImagePicker {
     return remember {
+
         ImagePicker(
             launchGallery = {
                 presentImagePicker(

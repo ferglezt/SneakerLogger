@@ -14,4 +14,5 @@ interface SneakerRepository {
     suspend fun deleteWear(wearId: Long)
     suspend fun updateSneakerImage(sneakerId: Long, imagePath: String)
     suspend fun updateSneakerName(sneakerId: Long, name: String)
+    suspend fun sneakerNameExists(name: String, excludeSneakerId: Long?): Boolean
 }

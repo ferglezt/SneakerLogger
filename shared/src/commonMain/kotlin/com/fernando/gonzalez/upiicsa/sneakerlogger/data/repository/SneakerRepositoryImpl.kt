@@ -97,4 +97,8 @@ class SneakerRepositoryImpl(
             database.sneakerQueries.updateSneakerName(name, sneakerId)
         }
     }
+
+    override suspend fun sneakerNameExists(name: String, excludeSneakerId: Long?): Boolean = withContext(ioDispatcher) {
+        database.sneakerQueries.sneakerNameExists(name, excludeSneakerId).executeAsOne()
+    }
 }

@@ -2,6 +2,7 @@ package com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addsneaker
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.DuplicateSneakerNameException
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.AddSneakerUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,9 +45,13 @@ class AddSneakerViewModel(
         }
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isSaving = true, error = null)
-            addSneaker(state.name, state.imageBytes)
-            _uiState.value = _uiState.value.copy(isSaving = false)
-            _saved.send(Unit)
+            try {
+                addSneaker(state.name, state.imageBytes)
+                _uiState.value = _uiState.value.copy(isSaving = false)
+                _saved.send(Unit)
+            } catch (e: DuplicateSneakerNameException) {
+                _uiState.value = _uiState.value.copy(isSaving = false, error = e.message)
+            }
         }
     }
 }

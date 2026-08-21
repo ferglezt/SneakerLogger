@@ -1,5 +1,6 @@
 package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase
 
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.DuplicateSneakerNameException
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.ImageStorage
@@ -22,6 +23,9 @@ class AddSneakerUseCase(
     suspend operator fun invoke(name: String, imageBytes: ByteArray?): Long {
         val trimmedName = name.trim()
         require(trimmedName.isNotEmpty()) { "Sneaker name must not be blank" }
+        if (repository.sneakerNameExists(trimmedName, excludeSneakerId = null)) {
+            throw DuplicateSneakerNameException(trimmedName)
+        }
         val imagePath = imageBytes?.let { imageStorage.saveImage(it) }
         return repository.addSneaker(trimmedName, imagePath)
     }
@@ -60,6 +64,9 @@ class UpdateSneakerNameUseCase(private val repository: SneakerRepository) {
     suspend operator fun invoke(sneakerId: Long, name: String) {
         val trimmedName = name.trim()
         require(trimmedName.isNotEmpty()) { "Sneaker name must not be blank" }
+        if (repository.sneakerNameExists(trimmedName, excludeSneakerId = sneakerId)) {
+            throw DuplicateSneakerNameException(trimmedName)
+        }
         repository.updateSneakerName(sneakerId, trimmedName)
     }
 }

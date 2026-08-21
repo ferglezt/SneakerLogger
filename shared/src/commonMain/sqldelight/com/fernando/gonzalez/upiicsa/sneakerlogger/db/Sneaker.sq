@@ -29,6 +29,13 @@ ORDER BY lastWorn IS NULL DESC, lastWorn ASC, s.name COLLATE NOCASE ASC;
 selectSneakerById:
 SELECT * FROM Sneaker WHERE id = :id;
 
+sneakerNameExists:
+SELECT EXISTS(
+    SELECT 1 FROM Sneaker
+    WHERE name = :name COLLATE NOCASE
+    AND (:excludeId IS NULL OR id != :excludeId)
+);
+
 selectWearHistory:
 SELECT id, wearDate FROM WearEntry WHERE sneakerId = :sneakerId ORDER BY wearDate DESC;
 
