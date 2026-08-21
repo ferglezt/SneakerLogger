@@ -1,0 +1,42 @@
+CREATE TABLE Sneaker (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    imagePath TEXT
+);
+
+CREATE TABLE WearEntry (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    sneakerId INTEGER NOT NULL,
+    wearDate TEXT NOT NULL,
+    FOREIGN KEY (sneakerId) REFERENCES Sneaker(id) ON DELETE CASCADE
+);
+
+CREATE INDEX wearEntry_sneakerId ON WearEntry(sneakerId);
+
+selectSneakers:
+SELECT
+    s.id AS id,
+    s.name AS name,
+    s.imagePath AS imagePath,
+    COUNT(w.id) AS wearCount,
+    MAX(w.wearDate) AS lastWorn
+FROM Sneaker s
+LEFT JOIN WearEntry w ON w.sneakerId = s.id
+WHERE (:query IS NULL OR s.name LIKE '%' || :query || '%' COLLATE NOCASE)
+GROUP BY s.id
+ORDER BY lastWorn IS NULL DESC, lastWorn ASC, s.name COLLATE NOCASE ASC;
+
+selectSneakerById:
+SELECT * FROM Sneaker WHERE id = :id;
+
+selectWearHistory:
+SELECT wearDate FROM WearEntry WHERE sneakerId = :sneakerId ORDER BY wearDate DESC;
+
+insertSneaker:
+INSERT INTO Sneaker(name, imagePath) VALUES (?, ?);
+
+insertWear:
+INSERT INTO WearEntry(sneakerId, wearDate) VALUES (?, ?);
+
+lastInsertRowId:
+SELECT last_insert_rowid();

@@ -1,0 +1,36 @@
+package com.fernando.gonzalez.upiicsa.sneakerlogger.di
+
+import app.cash.sqldelight.db.SqlDriver
+import com.fernando.gonzalez.upiicsa.sneakerlogger.data.db.DriverFactory
+import com.fernando.gonzalez.upiicsa.sneakerlogger.data.repository.SneakerRepositoryImpl
+import com.fernando.gonzalez.upiicsa.sneakerlogger.db.SneakerDatabase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.AddSneakerUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.AddWearUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakerDetailUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakersUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addsneaker.AddSneakerViewModel
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addwear.AddWearViewModel
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.detail.SneakerDetailViewModel
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.list.SneakerListViewModel
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+val commonModule = module {
+    single<SqlDriver> { get<DriverFactory>().createDriver() }
+    single { SneakerDatabase(get()) }
+    single<SneakerRepository> { SneakerRepositoryImpl(get()) }
+
+    factory { ObserveSneakersUseCase(get()) }
+    factory { ObserveSneakerDetailUseCase(get()) }
+    factory { AddSneakerUseCase(get(), get()) }
+    factory { AddWearUseCase(get()) }
+
+    viewModel { SneakerListViewModel(get()) }
+    viewModel { AddSneakerViewModel(get()) }
+    viewModel { (sneakerId: Long) -> SneakerDetailViewModel(sneakerId, get()) }
+    viewModel { (sneakerId: Long) -> AddWearViewModel(sneakerId, get()) }
+}
+
+expect val platformModule: Module

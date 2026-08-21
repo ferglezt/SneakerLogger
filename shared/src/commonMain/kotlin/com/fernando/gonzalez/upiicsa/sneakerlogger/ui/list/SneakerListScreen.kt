@@ -1,0 +1,108 @@
+package com.fernando.gonzalez.upiicsa.sneakerlogger.ui.list
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
+import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toDisplayString
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun SneakerListScreen(
+    onAddSneakerClick: () -> Unit,
+    onSneakerClick: (Long) -> Unit,
+    viewModel: SneakerListViewModel = koinViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddSneakerClick) {
+                Icon(Icons.Default.Add, contentDescription = "Add sneaker")
+            }
+        },
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            TextField(
+                value = uiState.query,
+                onValueChange = viewModel::onQueryChange,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                placeholder = { Text("Search sneakers") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+            )
+
+            if (uiState.sneakers.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (uiState.query.isBlank()) {
+                            "Your collection is empty. Tap + to add a sneaker."
+                        } else {
+                            "No sneakers match your search."
+                        },
+                    )
+                }
+            } else {
+                LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                    items(uiState.sneakers, key = { it.id }) { sneaker ->
+                        SneakerRow(sneaker = sneaker, onClick = { onSneakerClick(sneaker.id) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SneakerRow(sneaker: Sneaker, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AsyncImage(
+            model = sneaker.imagePath?.let { "file://$it" },
+            contentDescription = sneaker.name,
+            modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
+            contentScale = ContentScale.Crop,
+        )
+        Column(modifier = Modifier.padding(start = 16.dp)) {
+            Text(text = sneaker.name, style = MaterialTheme.typography.titleMedium)
+            val subtitle = sneaker.lastWornDate?.let { "Last worn ${it.toDisplayString()}" }
+                ?: "Never worn"
+            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

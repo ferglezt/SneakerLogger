@@ -1,0 +1,13 @@
+package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository
+
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
+
+interface SneakerRepository {
+    fun observeSneakers(query: String): Flow<List<Sneaker>>
+    fun observeSneakerDetail(sneakerId: Long): Flow<SneakerDetail?>
+    suspend fun addSneaker(name: String, imagePath: String?): Long
+    suspend fun addWear(sneakerId: Long, date: LocalDate)
+}

@@ -1,0 +1,34 @@
+package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase
+
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.ImageStorage
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
+
+class ObserveSneakersUseCase(private val repository: SneakerRepository) {
+    operator fun invoke(query: String): Flow<List<Sneaker>> = repository.observeSneakers(query)
+}
+
+class ObserveSneakerDetailUseCase(private val repository: SneakerRepository) {
+    operator fun invoke(sneakerId: Long): Flow<SneakerDetail?> = repository.observeSneakerDetail(sneakerId)
+}
+
+class AddSneakerUseCase(
+    private val repository: SneakerRepository,
+    private val imageStorage: ImageStorage,
+) {
+    suspend operator fun invoke(name: String, imageBytes: ByteArray?): Long {
+        val trimmedName = name.trim()
+        require(trimmedName.isNotEmpty()) { "Sneaker name must not be blank" }
+        val imagePath = imageBytes?.let { imageStorage.saveImage(it) }
+        return repository.addSneaker(trimmedName, imagePath)
+    }
+}
+
+class AddWearUseCase(private val repository: SneakerRepository) {
+    suspend operator fun invoke(sneakerId: Long, date: LocalDate) {
+        repository.addWear(sneakerId, date)
+    }
+}
