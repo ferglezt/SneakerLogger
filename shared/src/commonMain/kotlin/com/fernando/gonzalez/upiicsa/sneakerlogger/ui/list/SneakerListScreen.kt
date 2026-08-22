@@ -110,6 +110,11 @@ private fun SneakerRow(sneaker: Sneaker, onClick: () -> Unit) {
             val subtitle = sneaker.lastWornDate?.let { "Last worn ${it.toDisplayString()}" }
                 ?: "Never worn"
             Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "Worn ${sneaker.wearCount} time${if (sneaker.wearCount == 1L) "" else "s"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
