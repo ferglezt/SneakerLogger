@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteSneakerUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.GetSortOptionUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakersUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.SetSortOptionUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,10 +27,12 @@ data class SneakerListUiState(
 class SneakerListViewModel(
     private val observeSneakers: ObserveSneakersUseCase,
     private val deleteSneaker: DeleteSneakerUseCase,
+    private val getSortOption: GetSortOptionUseCase,
+    private val setSortOption: SetSortOptionUseCase,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val sortOption = MutableStateFlow(SortOption.LEAST_RECENTLY_WORN)
+    private val sortOption = MutableStateFlow(getSortOption())
     private val sneakers = combine(query, sortOption) { q, sort -> q to sort }
         .flatMapLatest { (q, sort) -> observeSneakers(q, sort) }
 
@@ -42,6 +46,7 @@ class SneakerListViewModel(
 
     fun onSortOptionChange(option: SortOption) {
         sortOption.value = option
+        setSortOption(option)
     }
 
     fun onDeleteSneaker(sneakerId: Long) {

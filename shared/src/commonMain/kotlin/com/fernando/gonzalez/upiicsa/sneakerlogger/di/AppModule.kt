@@ -9,8 +9,10 @@ import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.AddSneakerUseC
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.AddWearUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteSneakerUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.DeleteWearUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.GetSortOptionUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakerDetailUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.ObserveSneakersUseCase
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.SetSortOptionUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerImageUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase.UpdateSneakerNameUseCase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.addsneaker.AddSneakerViewModel
@@ -34,8 +36,10 @@ val commonModule = module {
     factory { DeleteWearUseCase(get()) }
     factory { UpdateSneakerImageUseCase(get(), get()) }
     factory { UpdateSneakerNameUseCase(get()) }
+    factory { GetSortOptionUseCase(get()) }
+    factory { SetSortOptionUseCase(get()) }
 
-    viewModel { SneakerListViewModel(get(), get()) }
+    viewModel { SneakerListViewModel(get(), get(), get(), get()) }
     viewModel { AddSneakerViewModel(get()) }
     viewModel { (sneakerId: Long) -> SneakerDetailViewModel(sneakerId, get(), get(), get(), get()) }
     viewModel { (sneakerId: Long) -> AddWearViewModel(sneakerId, get()) }

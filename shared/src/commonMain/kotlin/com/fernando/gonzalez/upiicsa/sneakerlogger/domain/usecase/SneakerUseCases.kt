@@ -5,6 +5,7 @@ import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.ImageStorage
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.PreferencesStorage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -12,6 +13,16 @@ import kotlinx.datetime.LocalDate
 class ObserveSneakersUseCase(private val repository: SneakerRepository) {
     operator fun invoke(query: String, sortOption: SortOption): Flow<List<Sneaker>> =
         repository.observeSneakers(query, sortOption)
+}
+
+class GetSortOptionUseCase(private val preferences: PreferencesStorage) {
+    operator fun invoke(): SortOption = preferences.getSortOption()
+}
+
+class SetSortOptionUseCase(private val preferences: PreferencesStorage) {
+    operator fun invoke(option: SortOption) {
+        preferences.setSortOption(option)
+    }
 }
 
 class ObserveSneakerDetailUseCase(private val repository: SneakerRepository) {
