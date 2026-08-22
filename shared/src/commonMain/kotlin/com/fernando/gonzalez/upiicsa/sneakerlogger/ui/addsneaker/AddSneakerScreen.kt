@@ -35,7 +35,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AddSneakerScreen(
-    onSaved: () -> Unit,
+    onSaved: (Long) -> Unit,
     onBack: () -> Unit,
     viewModel: AddSneakerViewModel = koinViewModel(),
 ) {
@@ -43,7 +43,7 @@ fun AddSneakerScreen(
     val imagePicker = rememberImagePicker(onImagePicked = viewModel::onImagePicked)
 
     LaunchedEffect(Unit) {
-        viewModel.saved.collect { onSaved() }
+        viewModel.saved.collect { newSneakerId -> onSaved(newSneakerId) }
     }
 
     Scaffold(

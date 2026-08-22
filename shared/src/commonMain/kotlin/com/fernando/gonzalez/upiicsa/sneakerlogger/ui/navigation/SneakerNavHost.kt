@@ -23,7 +23,11 @@ fun SneakerNavHost() {
         }
         composable<Route.AddSneaker> {
             AddSneakerScreen(
-                onSaved = { navController.popBackStack() },
+                onSaved = { newSneakerId ->
+                    navController.navigate(Route.SneakerDetail(newSneakerId)) {
+                        popUpTo(Route.AddSneaker) { inclusive = true }
+                    }
+                },
                 onBack = { navController.popBackStack() },
             )
         }

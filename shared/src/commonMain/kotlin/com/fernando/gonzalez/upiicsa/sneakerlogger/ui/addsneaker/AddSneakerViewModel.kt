@@ -26,8 +26,8 @@ class AddSneakerViewModel(
     private val _uiState = MutableStateFlow(AddSneakerUiState())
     val uiState: StateFlow<AddSneakerUiState> = _uiState.asStateFlow()
 
-    private val _saved = Channel<Unit>(Channel.BUFFERED)
-    val saved: Flow<Unit> = _saved.receiveAsFlow()
+    private val _saved = Channel<Long>(Channel.BUFFERED)
+    val saved: Flow<Long> = _saved.receiveAsFlow()
 
     fun onNameChange(name: String) {
         _uiState.value = _uiState.value.copy(name = name, error = null)
@@ -46,9 +46,9 @@ class AddSneakerViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isSaving = true, error = null)
             try {
-                addSneaker(state.name, state.imageBytes)
+                val newSneakerId = addSneaker(state.name, state.imageBytes)
                 _uiState.value = _uiState.value.copy(isSaving = false)
-                _saved.send(Unit)
+                _saved.send(newSneakerId)
             } catch (e: DuplicateSneakerNameException) {
                 _uiState.value = _uiState.value.copy(isSaving = false, error = e.message)
             }
