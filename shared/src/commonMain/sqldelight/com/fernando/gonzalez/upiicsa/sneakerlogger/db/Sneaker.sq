@@ -23,8 +23,7 @@ SELECT
 FROM Sneaker s
 LEFT JOIN WearEntry w ON w.sneakerId = s.id
 WHERE (:query IS NULL OR s.name LIKE '%' || :query || '%' COLLATE NOCASE)
-GROUP BY s.id
-ORDER BY lastWorn IS NULL DESC, lastWorn ASC, s.name COLLATE NOCASE ASC;
+GROUP BY s.id;
 
 selectSneakerById:
 SELECT * FROM Sneaker WHERE id = :id;

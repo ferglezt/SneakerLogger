@@ -2,11 +2,12 @@ package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository
 
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 interface SneakerRepository {
-    fun observeSneakers(query: String): Flow<List<Sneaker>>
+    fun observeSneakers(query: String, sortOption: SortOption): Flow<List<Sneaker>>
     fun observeSneakerDetail(sneakerId: Long): Flow<SneakerDetail?>
     suspend fun addSneaker(name: String, imagePath: String?): Long
     suspend fun addWear(sneakerId: Long, date: LocalDate)

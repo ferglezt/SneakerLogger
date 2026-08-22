@@ -3,13 +3,15 @@ package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.usecase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.DuplicateSneakerNameException
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.ImageStorage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
 class ObserveSneakersUseCase(private val repository: SneakerRepository) {
-    operator fun invoke(query: String): Flow<List<Sneaker>> = repository.observeSneakers(query)
+    operator fun invoke(query: String, sortOption: SortOption): Flow<List<Sneaker>> =
+        repository.observeSneakers(query, sortOption)
 }
 
 class ObserveSneakerDetailUseCase(private val repository: SneakerRepository) {

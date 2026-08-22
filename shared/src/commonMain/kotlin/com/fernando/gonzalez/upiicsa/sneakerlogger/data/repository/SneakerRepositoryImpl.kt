@@ -6,12 +6,14 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.fernando.gonzalez.upiicsa.sneakerlogger.db.SneakerDatabase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.WearRecord
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
@@ -20,7 +22,7 @@ class SneakerRepositoryImpl(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : SneakerRepository {
 
-    override fun observeSneakers(query: String): Flow<List<Sneaker>> {
+    override fun observeSneakers(query: String, sortOption: SortOption): Flow<List<Sneaker>> {
         val normalizedQuery = query.trim().takeIf { it.isNotEmpty() }
         return database.sneakerQueries
             .selectSneakers(normalizedQuery) { id, name, imagePath, wearCount, lastWorn ->
@@ -34,6 +36,23 @@ class SneakerRepositoryImpl(
             }
             .asFlow()
             .mapToList(ioDispatcher)
+            .map { it.sortedWith(comparatorFor(sortOption)) }
+    }
+
+    private fun comparatorFor(sortOption: SortOption): Comparator<Sneaker> {
+        val byNameAsc = compareBy<Sneaker> { it.name.lowercase() }
+        return when (sortOption) {
+            SortOption.LEAST_RECENTLY_WORN ->
+                compareBy<Sneaker, LocalDate?>(nullsFirst()) { it.lastWornDate }.then(byNameAsc)
+            SortOption.MOST_RECENTLY_WORN ->
+                compareBy<Sneaker, LocalDate?>(nullsLast(reverseOrder())) { it.lastWornDate }.then(byNameAsc)
+            SortOption.HIGHEST_WEAR_COUNT ->
+                compareByDescending<Sneaker> { it.wearCount }.then(byNameAsc)
+            SortOption.LOWEST_WEAR_COUNT ->
+                compareBy<Sneaker> { it.wearCount }.then(byNameAsc)
+            SortOption.NAME_ASC -> byNameAsc
+            SortOption.NAME_DESC -> compareByDescending<Sneaker> { it.name.lowercase() }
+        }
     }
 
     override fun observeSneakerDetail(sneakerId: Long): Flow<SneakerDetail?> {

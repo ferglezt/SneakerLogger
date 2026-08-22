@@ -14,16 +14,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,8 +41,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.SwipeToDeleteItem
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toDisplayString
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -42,46 +54,89 @@ fun SneakerListScreen(
     viewModel: SneakerListViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddSneakerClick) {
-                Icon(Icons.Default.Add, contentDescription = "Add sneaker")
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text(
+                    text = "Sort by",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(16.dp),
+                )
+                HorizontalDivider()
+                SortOption.entries.forEach { option ->
+                    val onSelect = {
+                        viewModel.onSortOptionChange(option)
+                        scope.launch { drawerState.close() }
+                        Unit
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onSelect)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = uiState.sortOption == option, onClick = onSelect)
+                        Text(text = option.label, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
             }
         },
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            TextField(
-                value = uiState.query,
-                onValueChange = viewModel::onQueryChange,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text("Search sneakers") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-            )
-
-            if (uiState.sneakers.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = if (uiState.query.isBlank()) {
-                            "Your collection is empty. Tap + to add a sneaker."
-                        } else {
-                            "No sneakers match your search."
-                        },
-                    )
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Sneakers") },
+                    navigationIcon = {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Menu, contentDescription = "Sort options")
+                        }
+                    },
+                )
+            },
+            floatingActionButton = {
+                FloatingActionButton(onClick = onAddSneakerClick) {
+                    Icon(Icons.Default.Add, contentDescription = "Add sneaker")
                 }
-            } else {
-                LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
-                    items(uiState.sneakers, key = { it.id }) { sneaker ->
-                        SwipeToDeleteItem(
-                            confirmTitle = "Delete ${sneaker.name}?",
-                            confirmMessage = "This will also delete its entire wear history. This action cannot be undone.",
-                            onDelete = { viewModel.onDeleteSneaker(sneaker.id) },
-                        ) {
-                            SneakerRow(sneaker = sneaker, onClick = { onSneakerClick(sneaker.id) })
+            },
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                TextField(
+                    value = uiState.query,
+                    onValueChange = viewModel::onQueryChange,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    placeholder = { Text("Search sneakers") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                )
+
+                if (uiState.sneakers.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = if (uiState.query.isBlank()) {
+                                "Your collection is empty. Tap + to add a sneaker."
+                            } else {
+                                "No sneakers match your search."
+                            },
+                        )
+                    }
+                } else {
+                    LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                        items(uiState.sneakers, key = { it.id }) { sneaker ->
+                            SwipeToDeleteItem(
+                                confirmTitle = "Delete ${sneaker.name}?",
+                                confirmMessage = "This will also delete its entire wear history. This action cannot be undone.",
+                                onDelete = { viewModel.onDeleteSneaker(sneaker.id) },
+                            ) {
+                                SneakerRow(sneaker = sneaker, onClick = { onSneakerClick(sneaker.id) })
+                            }
                         }
                     }
                 }
@@ -89,6 +144,16 @@ fun SneakerListScreen(
         }
     }
 }
+
+private val SortOption.label: String
+    get() = when (this) {
+        SortOption.LEAST_RECENTLY_WORN -> "Least recently worn"
+        SortOption.MOST_RECENTLY_WORN -> "Most recently worn"
+        SortOption.HIGHEST_WEAR_COUNT -> "Highest wear count"
+        SortOption.LOWEST_WEAR_COUNT -> "Lowest wear count"
+        SortOption.NAME_ASC -> "Name (A–Z)"
+        SortOption.NAME_DESC -> "Name (Z–A)"
+    }
 
 @Composable
 private fun SneakerRow(sneaker: Sneaker, onClick: () -> Unit) {
