@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -26,14 +28,21 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +52,8 @@ import coil3.compose.AsyncImage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.SwipeToDeleteItem
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.rememberFileExporter
+import com.fernando.gonzalez.upiicsa.sneakerlogger.ui.common.rememberFileImporter
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toDisplayString
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,6 +67,56 @@ fun SneakerListScreen(
     val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pendingImportJson by remember { mutableStateOf<String?>(null) }
+
+    val fileExporter = rememberFileExporter()
+    val fileImporter = rememberFileImporter(onFilePicked = viewModel::onImportFilePicked)
+
+    LaunchedEffect(uiState.sortOption, uiState.query) {
+        if (uiState.sneakers.isNotEmpty()) {
+            listState.scrollToItem(0)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.exportRequest.collect { (fileName, json) -> fileExporter.export(fileName, json) }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.importConfirmationRequest.collect { json -> pendingImportJson = json }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.message.collect { message -> snackbarHostState.showSnackbar(message) }
+    }
+
+    if (pendingImportJson != null) {
+        AlertDialog(
+            onDismissRequest = { pendingImportJson = null },
+            title = { Text("Replace collection?") },
+            text = {
+                Text(
+                    "Importing will permanently delete your current sneaker collection and " +
+                        "replace it with the imported one. This action cannot be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onImportConfirmed(pendingImportJson.orEmpty())
+                    pendingImportJson = null
+                }) {
+                    Text("Replace")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImportJson = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -84,6 +145,31 @@ fun SneakerListScreen(
                         Text(text = option.label, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
+                HorizontalDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            scope.launch { drawerState.close() }
+                            viewModel.onExportClick()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Export collection")
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            scope.launch { drawerState.close() }
+                            fileImporter.import()
+                        }
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Import collection")
+                }
             }
         },
     ) {
@@ -103,6 +189,7 @@ fun SneakerListScreen(
                     Icon(Icons.Default.Add, contentDescription = "Add sneaker")
                 }
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 TextField(
@@ -128,7 +215,7 @@ fun SneakerListScreen(
                         )
                     }
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                    LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 88.dp)) {
                         items(uiState.sneakers, key = { it.id }) { sneaker ->
                             SwipeToDeleteItem(
                                 confirmTitle = "Delete ${sneaker.name}?",

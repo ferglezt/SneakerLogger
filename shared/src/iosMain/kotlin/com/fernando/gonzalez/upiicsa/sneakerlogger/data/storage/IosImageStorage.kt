@@ -2,6 +2,7 @@ package com.fernando.gonzalez.upiicsa.sneakerlogger.data.storage
 
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.port.ImageStorage
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.randomId
+import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toByteArray
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toNSData
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDocumentDirectory
@@ -24,6 +25,10 @@ class IosImageStorage : ImageStorage {
         fileManager.createFileAtPath(filePath, contents = bytes.toNSData(), attributes = null)
         return filePath
     }
+
+    @OptIn(ExperimentalForeignApi::class)
+    override fun readImage(path: String): ByteArray =
+        NSFileManager.defaultManager.contentsAtPath(path)?.toByteArray() ?: ByteArray(0)
 
     @OptIn(ExperimentalForeignApi::class)
     override fun deleteImage(path: String) {

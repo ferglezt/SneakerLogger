@@ -16,6 +16,7 @@ koin = "4.2.1"
 materialIconsCore = "1.7.3"
 kotlin = "2.4.10"
 kotlinx-datetime = "0.7.1"
+kotlinx-serialization-json = "1.9.0"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.9.2"
 sqldelight = "2.3.2"
@@ -49,6 +50,7 @@ sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", 
 sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 
 [plugins]

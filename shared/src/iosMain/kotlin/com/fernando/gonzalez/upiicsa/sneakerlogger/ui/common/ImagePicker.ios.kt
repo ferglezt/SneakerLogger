@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import com.fernando.gonzalez.upiicsa.sneakerlogger.util.toByteArray
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSData
-import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIImagePickerController
@@ -13,7 +12,6 @@ import platform.UIKit.UIImagePickerControllerDelegateProtocol
 import platform.UIKit.UIImagePickerControllerOriginalImage
 import platform.UIKit.UIImagePickerControllerSourceType
 import platform.UIKit.UINavigationControllerDelegateProtocol
-import platform.UIKit.UIViewController
 import platform.darwin.NSObject
 
 private var activeImagePickerDelegate: ImagePickerDelegate? = null
@@ -64,14 +62,6 @@ private fun presentImagePicker(
     picker.delegate = delegate
 
     rootViewController.presentViewController(picker, animated = true, completion = null)
-}
-
-private fun topViewController(): UIViewController? {
-    var top = UIApplication.sharedApplication.keyWindow?.rootViewController
-    while (top?.presentedViewController != null) {
-        top = top.presentedViewController
-    }
-    return top
 }
 
 @OptIn(ExperimentalForeignApi::class)

@@ -28,6 +28,15 @@ GROUP BY s.id;
 selectSneakerById:
 SELECT * FROM Sneaker WHERE id = :id;
 
+selectAllSneakers:
+SELECT * FROM Sneaker;
+
+selectAllWearEntries:
+SELECT * FROM WearEntry;
+
+sneakerCount:
+SELECT COUNT(*) FROM Sneaker;
+
 sneakerNameExists:
 SELECT EXISTS(
     SELECT 1 FROM Sneaker
@@ -58,6 +67,12 @@ DELETE FROM Sneaker WHERE id = :id;
 
 deleteWearEntry:
 DELETE FROM WearEntry WHERE id = :id;
+
+deleteAllWearEntries:
+DELETE FROM WearEntry;
+
+deleteAllSneakers:
+DELETE FROM Sneaker;
 
 lastInsertRowId:
 SELECT last_insert_rowid();

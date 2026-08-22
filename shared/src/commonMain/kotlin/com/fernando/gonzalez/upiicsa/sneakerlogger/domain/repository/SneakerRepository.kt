@@ -2,6 +2,7 @@ package com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository
 
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerImportEntry
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -16,4 +17,7 @@ interface SneakerRepository {
     suspend fun updateSneakerImage(sneakerId: Long, imagePath: String)
     suspend fun updateSneakerName(sneakerId: Long, name: String)
     suspend fun sneakerNameExists(name: String, excludeSneakerId: Long?): Boolean
+    suspend fun getAllSneakersForExport(): List<SneakerDetail>
+    suspend fun replaceAllSneakers(entries: List<SneakerImportEntry>)
+    suspend fun hasAnySneakers(): Boolean
 }

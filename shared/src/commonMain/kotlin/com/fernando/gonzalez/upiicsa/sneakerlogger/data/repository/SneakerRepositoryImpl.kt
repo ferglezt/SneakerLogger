@@ -6,6 +6,7 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.fernando.gonzalez.upiicsa.sneakerlogger.db.SneakerDatabase
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.Sneaker
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerDetail
+import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SneakerImportEntry
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.SortOption
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.model.WearRecord
 import com.fernando.gonzalez.upiicsa.sneakerlogger.domain.repository.SneakerRepository
@@ -119,5 +120,40 @@ class SneakerRepositoryImpl(
 
     override suspend fun sneakerNameExists(name: String, excludeSneakerId: Long?): Boolean = withContext(ioDispatcher) {
         database.sneakerQueries.sneakerNameExists(name, excludeSneakerId).executeAsOne()
+    }
+
+    override suspend fun getAllSneakersForExport(): List<SneakerDetail> = withContext(ioDispatcher) {
+        val sneakers = database.sneakerQueries.selectAllSneakers().executeAsList()
+        val wearEntries = database.sneakerQueries.selectAllWearEntries().executeAsList()
+        sneakers.map { sneaker ->
+            SneakerDetail(
+                id = sneaker.id,
+                name = sneaker.name,
+                imagePath = sneaker.imagePath,
+                wearHistory = wearEntries
+                    .filter { it.sneakerId == sneaker.id }
+                    .map { WearRecord(it.id, LocalDate.parse(it.wearDate)) },
+            )
+        }
+    }
+
+    override suspend fun replaceAllSneakers(entries: List<SneakerImportEntry>) {
+        withContext(ioDispatcher) {
+            database.sneakerQueries.transaction {
+                database.sneakerQueries.deleteAllWearEntries()
+                database.sneakerQueries.deleteAllSneakers()
+                entries.forEach { entry ->
+                    database.sneakerQueries.insertSneaker(entry.name, entry.imagePath)
+                    val sneakerId = database.sneakerQueries.lastInsertRowId().executeAsOne()
+                    entry.wearDates.forEach { date ->
+                        database.sneakerQueries.insertWear(sneakerId, date.toString())
+                    }
+                }
+            }
+        }
+    }
+
+    override suspend fun hasAnySneakers(): Boolean = withContext(ioDispatcher) {
+        database.sneakerQueries.sneakerCount().executeAsOne() > 0
     }
 }

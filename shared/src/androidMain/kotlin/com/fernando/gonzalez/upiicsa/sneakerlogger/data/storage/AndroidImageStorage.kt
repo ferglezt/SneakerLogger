@@ -13,6 +13,8 @@ class AndroidImageStorage(private val context: Context) : ImageStorage {
         return file.absolutePath
     }
 
+    override fun readImage(path: String): ByteArray = File(path).readBytes()
+
     override fun deleteImage(path: String) {
         File(path).delete()
     }
